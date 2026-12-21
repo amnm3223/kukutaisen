@@ -1,1 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>九九バトル！ふたりでたいせん</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 丸文字で親しみやすいフォント -->
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Tone.js: 効果音用ライブラリ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            touch-action: manipulation; /* ダブルタップズーム防止 */
+            user-select: none; /* テキスト選択防止 */
+            -webkit-user-select: none;
+            overflow: hidden;
+        }
 
+        /* ボタンの立体感と押し心地 */
+        .num-btn {
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.05s, box-shadow 0.05s;
+        }
+        .num-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* 正解・不正解のアニメーション */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.25s ease-in-out;
+        }
+
+        /* 紙吹雪のアニメーション */
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -20px;
+            z-index: 50;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+    </style>
+</head>
+<body class="bg-indigo-50 text-slate-800 h-screen w-screen flex flex-col">
+
+    <!-- ==================== 1. モード選択画面 ==================== -->
+    <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="text-center mb-5 sm:mb-7">
+            <div class="inline-block bg-amber-400 text-amber-950 font-black px-4 py-1 rounded-full text-sm sm:text-base mb-2 shadow-sm">
+                ふたりで むかいあって たいせん！
+            </div>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-indigo-600 tracking-wider drop-shadow-sm">
+                ⚡ 九九バトル！ ⚡
+            </h1>
+            <p class="text-slate-600 font-bold mt-2 text-base sm:text-xl">
+                １ぷんかん ⏳ で なんもん とけるかな？<br class="sm:hidden"> ちょうせんする だんを えらんでね！
+            </p>
+        </div>
+
+        <!-- 1〜9の段 ＋ ランダム選択エリア -->
+        <div class="w-full max-w-3xl flex flex-col gap-4">
+            
+            <!-- ランダム（ぜんぶの段）大きく目立たせる -->
+            <button onclick="startGame('random')" class="num-btn bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 text-white rounded-3xl p-4 sm:p-5 flex items-center justify-between border-4 border-amber-200 shadow-lg">
+                <div class="text-left">
+                    <span class="inline-block bg-white/30 text-white text-xs sm:text-sm font-extrabold px-3 py-0.5 rounded-full mb-1">スペシャル！</span>
+                    <h2 class="text-2xl sm:text-3xl font-black">🎲 ぜんぶの だん（ランダム）</h2>
+                    <p class="text-amber-100 font-bold text-xs sm:text-base mt-0.5">1のだん 〜 9のだん から いろいろ でるよ！</p>
+                </div>
+                <span class="text-4xl sm:text-5xl">🔥</span>
+            </button>
+
+            <!-- 1〜9の段 グリッドボタン -->
+            <div class="bg-white/80 p-3 sm:p-5 rounded-3xl border-4 border-indigo-100 shadow-sm">
+                <div class="text-center text-sm sm:text-base font-black text-indigo-800 mb-3">
+                    👇 1つの だんを えらんで れんしゅう！
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                    <button onclick="startGame(1)" class="num-btn bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-sky-200">
+                        1 のだん
+                    </button>
+                    <button onclick="startGame(2)" class="num-btn bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-emerald-200">
+                        2 のだん
+                    </button>
+                    <button onclick="startGame(3)" class="num-btn bg-gradient-to-b from-teal-400 to-teal-500 hover:from-teal-500 hover:to-teal-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-teal-200">
+                        3 のだん
+                    </button>
+                    <button onclick="startGame(4)" class="num-btn bg-gradient-to-b from-indigo-400 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-indigo-200">
+                        4 のだん
+                    </button>
+                    <button onclick="startGame(5)" class="num-btn bg-gradient-to-b from-violet-400 to-violet-500 hover:from-violet-500 hover:to-violet-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-violet-200">
+                        5 のだん
+                    </button>
+                    <button onclick="startGame(6)" class="num-btn bg-gradient-to-b from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-purple-200">
+                        6 のだん
+                    </button>
+                    <button onclick="startGame(7)" class="num-btn bg-gradient-to-b from-fuchsia-400 to-fuchsia-500 hover:from-fuchsia-500 hover:to-fuchsia-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-fuchsia-200">
+                        7 のだん
+                    </button>
+                    <button onclick="startGame(8)" class="num-btn bg-gradient-to-b from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-pink-200">
+                        8 のだん
+                    </button>
+                    <button onclick="startGame(9)" class="num-btn bg-gradient-to-b from-rose-400 to-rose-500 hover:from-rose-500 hover:to-rose-600 text-white rounded-2xl py-3 sm:py-4 font-black text-xl sm:text-2xl border-2 border-rose-200">
+                        9 のだん
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center text-xs sm:text-sm text-slate-500 font-bold">
+            ※ タブレットやChromebookを たてむきにして つくえに おいてね！
+        </div>
+    </div>
+
+    <!-- ==================== 2. 対戦画面（向かい合わせ上下分割） ==================== -->
+    <div id="battle-screen" class="hidden flex-1 flex flex-col h-full w-full relative overflow-hidden">
+        
+        <!-- 上下分割メインエリア -->
+        <main class="flex-1 flex flex-col divide-y-4 divide-slate-800 h-full w-full overflow-hidden">
+            
+            <!-- プレイヤー1（上側・あかチーム：向かい側の人用に180度回転） -->
+            <section id="p1-area" class="flex-1 min-h-0 bg-rose-50 flex flex-col justify-between p-2.5 sm:p-4 relative rotate-180 overflow-hidden">
+                <!-- スコア＆モード表示 -->
+                <div class="flex items-center justify-between bg-rose-500 text-white px-3 py-1.5 rounded-2xl shadow shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-black text-base sm:text-xl">🍎 うえ</span>
+                        <span id="p1-mode-badge" class="bg-white/25 text-white text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full">ランダム</span>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="p1-score" class="text-2xl sm:text-3xl font-black">0</span>
+                        <span class="text-xs sm:text-sm font-bold">もん</span>
+                    </div>
+                </div>
+
+                <!-- 問題と入力ボックス -->
+                <div class="flex-1 flex flex-col items-center justify-center my-1.5 relative min-h-0">
+                    <!-- 正解・不正解エフェクト -->
+                    <div id="p1-feedback" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+                        <span id="p1-feedback-icon" class="text-7xl sm:text-8xl font-black drop-shadow-lg">⭕</span>
+                    </div>
+
+                    <div id="p1-question-box" class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl py-2.5 px-3 sm:p-4 shadow-md border-4 border-rose-200 text-center flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+                        <div id="p1-question" class="text-3xl sm:text-5xl font-black text-slate-800 tracking-wider leading-tight">
+                            7 × 8 = ?
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="text-sm sm:text-base font-bold text-rose-500">こたえ：</span>
+                            <div id="p1-input" class="h-11 sm:h-14 min-w-[85px] sm:min-w-[115px] bg-rose-100 border-4 border-rose-400 rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black text-rose-700 px-3">
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- テンキーパッド -->
+                <div class="grid grid-cols-6 gap-1.5 sm:gap-2 max-w-lg w-full mx-auto shrink-0">
+                    <button onclick="pressNum(1, 1)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">1</button>
+                    <button onclick="pressNum(1, 2)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">2</button>
+                    <button onclick="pressNum(1, 3)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">3</button>
+                    <button onclick="pressNum(1, 4)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">4</button>
+                    <button onclick="pressNum(1, 5)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">5</button>
+                    <button onclick="clearInput(1)" class="num-btn row-span-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base sm:text-xl rounded-xl border-2 border-slate-300 flex items-center justify-center">けす</button>
+                    
+                    <button onclick="pressNum(1, 6)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">6</button>
+                    <button onclick="pressNum(1, 7)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">7</button>
+                    <button onclick="pressNum(1, 8)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">8</button>
+                    <button onclick="pressNum(1, 9)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">9</button>
+                    <button onclick="pressNum(1, 0)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">0</button>
+                </div>
+            </section>
+
+            <!-- プレイヤー2（下側・あおチーム：手前の人用） -->
+            <section id="p2-area" class="flex-1 min-h-0 bg-sky-50 flex flex-col justify-between p-2.5 sm:p-4 relative overflow-hidden">
+                <!-- スコア＆モード表示 -->
+                <div class="flex items-center justify-between bg-sky-500 text-white px-3 py-1.5 rounded-2xl shadow shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-black text-base sm:text-xl">🐬 した</span>
+                        <span id="p2-mode-badge" class="bg-white/25 text-white text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full">ランダム</span>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="p2-score" class="text-2xl sm:text-3xl font-black">0</span>
+                        <span class="text-xs sm:text-sm font-bold">もん</span>
+                    </div>
+                </div>
+
+                <!-- 問題と入力ボックス -->
+                <div class="flex-1 flex flex-col items-center justify-center my-1.5 relative min-h-0">
+                    <!-- 正解・不正解エフェクト -->
+                    <div id="p2-feedback" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+                        <span id="p2-feedback-icon" class="text-7xl sm:text-8xl font-black drop-shadow-lg">⭕</span>
+                    </div>
+
+                    <div id="p2-question-box" class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl py-2.5 px-3 sm:p-4 shadow-md border-4 border-sky-200 text-center flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+                        <div id="p2-question" class="text-3xl sm:text-5xl font-black text-slate-800 tracking-wider leading-tight">
+                            6 × 4 = ?
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="text-sm sm:text-base font-bold text-sky-500">こたえ：</span>
+                            <div id="p2-input" class="h-11 sm:h-14 min-w-[85px] sm:min-w-[115px] bg-sky-100 border-4 border-sky-400 rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black text-sky-700 px-3">
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- テンキーパッド -->
+                <div class="grid grid-cols-6 gap-1.5 sm:gap-2 max-w-lg w-full mx-auto shrink-0">
+                    <button onclick="pressNum(2, 1)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">1</button>
+                    <button onclick="pressNum(2, 2)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">2</button>
+                    <button onclick="pressNum(2, 3)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">3</button>
+                    <button onclick="pressNum(2, 4)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">4</button>
+                    <button onclick="pressNum(2, 5)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">5</button>
+                    <button onclick="clearInput(2)" class="num-btn row-span-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base sm:text-xl rounded-xl border-2 border-slate-300 flex items-center justify-center">けす</button>
+                    
+                    <button onclick="pressNum(2, 6)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">6</button>
+                    <button onclick="pressNum(2, 7)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">7</button>
+                    <button onclick="pressNum(2, 8)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">8</button>
+                    <button onclick="pressNum(2, 9)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">9</button>
+                    <button onclick="pressNum(2, 0)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">0</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 中央左端のフローティングタイマー＆もどるボタン -->
+        <div class="fixed left-2 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-auto">
+            <div class="bg-slate-900/90 text-white px-2.5 py-2 rounded-2xl shadow-lg border-2 border-slate-600 flex flex-col items-center">
+                <span class="text-base sm:text-xl">⏳</span>
+                <span id="timer-display" class="text-xl sm:text-3xl font-black text-yellow-400 leading-none my-0.5">60</span>
+                <span class="text-[10px] sm:text-xs font-bold text-slate-300">びょう</span>
+            </div>
+            <button onclick="quitGame()" class="bg-slate-800/90 hover:bg-slate-700 text-white font-bold text-[10px] sm:text-xs px-2 py-1.5 rounded-xl shadow border border-slate-600">
+                やめる
+            </button>
+        </div>
+
+        <!-- カウントダウンオーバーレイ（3, 2, 1, スタート！） -->
+        <div id="countdown-overlay" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center z-40">
+            <div id="countdown-text" class="text-7xl sm:text-9xl font-black text-yellow-400 drop-shadow-[0_6px_0_rgba(0,0,0,0.5)] animate-pop">
+                3
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. 結果発表モーダル（向かい合わせ上下分割表示） ==================== -->
+    <div id="result-modal" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-sm flex flex-col divide-y-4 divide-slate-700 z-40">
+        
+        <!-- 上側プレイヤー（🍎うえ）向けの結果画面：180度回転 -->
+        <div class="flex-1 flex items-center justify-center p-4 rotate-180">
+            <div id="res-p1-card" class="bg-rose-50 rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl border-8 border-rose-400 animate-pop relative">
+                <div class="text-sm sm:text-lg font-black text-slate-500 mb-1">⏰ そこまで！ ⏰</div>
+                
+                <!-- 勝者・引き分けバッジ -->
+                <div id="res-p1-badge" class="inline-block bg-yellow-400 text-yellow-950 font-black text-2xl sm:text-4xl px-5 py-1.5 rounded-full shadow-md mb-2">
+                    やったね！👑
+                </div>
+
+                <div class="text-lg sm:text-2xl font-black text-rose-600">🍎 うえ は</div>
+                <div class="text-4xl sm:text-6xl font-black text-slate-800 my-1">
+                    <span id="res-p1-score" class="text-rose-600">0</span><span class="text-2xl sm:text-3xl ml-1">もん とけたよ！</span>
+                </div>
+                <div class="text-xs sm:text-base font-bold text-slate-500 mb-4">
+                    （🐬 した は <span id="res-p1-opp-score">0</span> もん）
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="flex gap-2 sm:gap-3 justify-center">
+                    <button onclick="restartSameMode()" class="num-btn bg-orange-500 hover:bg-orange-600 text-white font-black text-base sm:text-xl px-4 py-3 rounded-2xl flex-1">
+                        もういちど あそぶ！
+                    </button>
+                    <button onclick="quitGame()" class="num-btn bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-sm sm:text-lg px-4 py-3 rounded-2xl">
+                        だんを えらぶ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 下側プレイヤー（🐬した）向けの結果画面：通常向き -->
+        <div class="flex-1 flex items-center justify-center p-4">
+            <div id="res-p2-card" class="bg-sky-50 rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl border-8 border-sky-400 animate-pop relative">
+                <div class="text-sm sm:text-lg font-black text-slate-500 mb-1">⏰ そこまで！ ⏰</div>
+                
+                <!-- 勝者・引き分けバッジ -->
+                <div id="res-p2-badge" class="inline-block bg-yellow-400 text-yellow-950 font-black text-2xl sm:text-4xl px-5 py-1.5 rounded-full shadow-md mb-2">
+                    やったね！👑
+                </div>
+
+                <div class="text-lg sm:text-2xl font-black text-sky-600">🐬 した は</div>
+                <div class="text-4xl sm:text-6xl font-black text-slate-800 my-1">
+                    <span id="res-p2-score" class="text-sky-600">0</span><span class="text-2xl sm:text-3xl ml-1">もん とけたよ！</span>
+                </div>
+                <div class="text-xs sm:text-base font-bold text-slate-500 mb-4">
+                    （🍎 うえ は <span id="res-p2-opp-score">0</span> もん）
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="flex gap-2 sm:gap-3 justify-center">
+                    <button onclick="restartSameMode()" class="num-btn bg-orange-500 hover:bg-orange-600 text-white font-black text-base sm:text-xl px-4 py-3 rounded-2xl flex-1">
+                        もういちど あそぶ！
+                    </button>
+                    <button onclick="quitGame()" class="num-btn bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-sm sm:text-lg px-4 py-3 rounded-2xl">
+                        だんを えらぶ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==================== ゲーム状態管理 ====================
+        let currentMode = 'random'; // 1〜9 または 'random'
+        let timeLeft = 60;          // 残り時間（秒）
+        let timerInterval = null;   // タイマーID
+        let isPlaying = false;      // プレイ中フラグ
+
+        // プレイヤーごとの状態（連続して同じ問題が出ないよう lastB を記録）
+        const players = {
+            1: { score: 0, input: '', answer: 0, locked: false, lastKey: '' },
+            2: { score: 0, input: '', answer: 0, locked: false, lastKey: '' }
+        };
+
+        // ==================== 効果音（Tone.js） ====================
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -6;
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!synth) return;
+                const now = Tone.now();
+                if (type === 'tap') {
+                    synth.triggerAttackRelease('C5', '32n', now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                } else if (type === 'count') {
+                    synth.triggerAttackRelease('A4', '16n', now);
+                } else if (type === 'start') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+                } else if (type === 'finish') {
+                    synth.triggerAttackRelease(['C5', 'G4', 'E4', 'C4'], '4n', now);
+                }
+            } catch (e) {
+                // オーディオ再生エラーは無視して進行
+            }
+        }
+
+        // ==================== 九九の問題生成ロジック ====================
+        function generateQuestion(mode, lastKey) {
+            let a, b, key;
+            // 直前と同じ問題が連続しないように抽選
+            do {
+                if (mode === 'random') {
+                    a = Math.floor(Math.random() * 9) + 1; // 1〜9
+                    b = Math.floor(Math.random() * 9) + 1; // 1〜9
+                } else {
+                    a = Number(mode);                      // 指定された段（1〜9）
+                    b = Math.floor(Math.random() * 9) + 1; // 1〜9
+                }
+                key = `${a}x${b}`;
+            } while (key === lastKey);
+
+            return {
+                text: `${a} × ${b} = ?`,
+                ans: a * b,
+                key: key
+            };
+        }
+
+        // プレイヤーに新しい問題をセット
+        function setNextQuestion(playerNum) {
+            const q = generateQuestion(currentMode, players[playerNum].lastKey);
+            players[playerNum].answer = q.ans;
+            players[playerNum].lastKey = q.key;
+            players[playerNum].input = '';
+            players[playerNum].locked = false;
+
+            document.getElementById(`p${playerNum}-question`).textContent = q.text;
+            document.getElementById(`p${playerNum}-input`).textContent = '';
+        }
+
+        // ==================== ゲーム開始・進行制御 ====================
+        function startGame(mode) {
+            initAudio();
+            currentMode = mode;
+
+            // モードバッジの表示更新
+            const modeLabel = mode === 'random' ? '🎲 ランダム' : `${mode} のだん`;
+            document.getElementById('p1-mode-badge').textContent = modeLabel;
+            document.getElementById('p2-mode-badge').textContent = modeLabel;
+
+            // 画面切り替え
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('battle-screen').classList.remove('hidden');
+
+            // スコアとタイマーのリセット
+            timeLeft = 60;
+            document.getElementById('timer-display').textContent = timeLeft;
+            document.getElementById('timer-display').classList.remove('text-red-500');
+            document.getElementById('timer-display').classList.add('text-yellow-400');
+
+            [1, 2].forEach(p => {
+                players[p].score = 0;
+                players[p].lastKey = '';
+                document.getElementById(`p${p}-score`).textContent = '0';
+                setNextQuestion(p);
+            });
+
+            // カウントダウン開始
+            runCountdown();
+        }
+
+        function runCountdown() {
+            isPlaying = false;
+            const overlay = document.getElementById('countdown-overlay');
+            const textEl = document.getElementById('countdown-text');
+            overlay.classList.remove('hidden');
+
+            let count = 3;
+            textEl.textContent = count;
+            playSound('count');
+
+            const cdInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    textEl.textContent = count;
+                    textEl.classList.remove('animate-pop');
+                    void textEl.offsetWidth;
+                    textEl.classList.add('animate-pop');
+                    playSound('count');
+                } else if (count === 0) {
+                    textEl.textContent = 'スタート！';
+                    textEl.classList.remove('animate-pop');
+                    void textEl.offsetWidth;
+                    textEl.classList.add('animate-pop');
+                    playSound('start');
+                } else {
+                    clearInterval(cdInterval);
+                    overlay.classList.add('hidden');
+                    isPlaying = true;
+                    startTimer();
+                }
+            }, 800);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const timerEl = document.getElementById('timer-display');
+                timerEl.textContent = timeLeft;
+
+                // 残り10秒で赤く強調
+                if (timeLeft <= 10) {
+                    timerEl.classList.remove('text-yellow-400');
+                    timerEl.classList.add('text-red-500');
+                }
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // ==================== テンキー入力と自動答え合わせ ====================
+        function pressNum(playerNum, num) {
+            if (!isPlaying || players[playerNum].locked) return;
+
+            // 九九の答えは最大81（2桁）なので2桁まで制限
+            if (players[playerNum].input.length < 2) {
+                if (players[playerNum].input === '0' && num === 0) return;
+                if (players[playerNum].input === '0' && num > 0) {
+                    players[playerNum].input = String(num);
+                } else {
+                    players[playerNum].input += String(num);
+                }
+                document.getElementById(`p${playerNum}-input`).textContent = players[playerNum].input;
+
+                // 自動判定：正解と一致したら即座に次へ進む
+                const userAns = parseInt(players[playerNum].input, 10);
+                const correctAns = players[playerNum].answer;
+                const correctLen = String(correctAns).length;
+
+                if (userAns === correctAns) {
+                    // 正解！
+                    playSound('correct');
+                    players[playerNum].score++;
+                    players[playerNum].locked = true;
+                    document.getElementById(`p${playerNum}-score`).textContent = players[playerNum].score;
+
+                    showFeedback(playerNum, true);
+                    setTimeout(() => {
+                        if (isPlaying) {
+                            setNextQuestion(playerNum);
+                        }
+                    }, 180);
+                } else if (players[playerNum].input.length >= correctLen) {
+                    // 答えの桁数まで入力して間違っていた場合
+                    playSound('wrong');
+                    players[playerNum].locked = true;
+                    showFeedback(playerNum, false);
+
+                    const qBox = document.getElementById(`p${playerNum}-question-box`);
+                    qBox.classList.add('animate-shake');
+
+                    setTimeout(() => {
+                        qBox.classList.remove('animate-shake');
+                        players[playerNum].input = '';
+                        document.getElementById(`p${playerNum}-input`).textContent = '';
+                        players[playerNum].locked = false;
+                    }, 250);
+                } else {
+                    // 2桁の答えの1桁目を入力したときはタップ音のみ
+                    playSound('tap');
+                }
+            }
+        }
+// ... existing code ... -->
+        // 紙吹雪エフェクト
+        function launchConfetti() {
+            const colors = ['#f43f5e', '#38bdf8', '#facc15', '#4ade80', '#a855f7'];
+            for (let i = 0; i < 40; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti rounded-sm';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                conf.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(conf);
+
+                setTimeout(() => {
+                    conf.remove();
+                }, 4000);
+            }
+        }
+
+        // ==================== 2人同時タッチ・高速連打の反応改善 ====================
+        // onclick だけだと2人が同時に画面に触れた際に反応が抜けることがあるため、
+        // pointerdown（指が触れた瞬間）で即座に反応するように設定します。
+        document.querySelectorAll('#battle-screen .num-btn').forEach(btn => {
+            const clickAttr = btn.getAttribute('onclick');
+            if (!clickAttr) return;
+
+            btn.removeAttribute('onclick');
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault(); // 長押しメニューや遅延を防止
+                if (clickAttr.startsWith('pressNum')) {
+                    const match = clickAttr.match(/pressNum\((\d+),\s*(\d+)\)/);
+                    if (match) pressNum(Number(match[1]), Number(match[2]));
+                } else if (clickAttr.startsWith('clearInput')) {
+                    const match = clickAttr.match(/clearInput\((\d+)\)/);
+                    if (match) clearInput(Number(match[1]));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
