@@ -11,6 +11,9 @@
     <!-- Tone.js: 効果音用ライブラリ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <style>
+        html, body {
+            height: 100dvh; /* アドレスバーを除いた実際の画面高さにぴったり合わせる */
+        }
         body {
             font-family: 'M PLUS Rounded 1c', sans-serif;
             touch-action: manipulation; /* ダブルタップズーム防止 */
@@ -64,7 +67,7 @@
         }
     </style>
 </head>
-<body class="bg-indigo-50 text-slate-800 h-screen w-screen flex flex-col">
+<body class="bg-indigo-50 text-slate-800 h-[100dvh] w-screen flex flex-col">
 
     <!-- ==================== 1. モード選択画面 ==================== -->
     <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
@@ -136,39 +139,38 @@
     </div>
 
     <!-- ==================== 2. 対戦画面（向かい合わせ上下分割） ==================== -->
-    <div id="battle-screen" class="hidden flex-1 flex flex-col h-full w-full relative overflow-hidden">
+    <div id="battle-screen" class="hidden flex-1 flex flex-col h-[100dvh] w-full relative overflow-hidden">
         
         <!-- 上下分割メインエリア -->
         <main class="flex-1 flex flex-col divide-y-4 divide-slate-800 h-full w-full overflow-hidden">
             
             <!-- プレイヤー1（上側・あかチーム：向かい側の人用に180度回転） -->
-            <section id="p1-area" class="flex-1 min-h-0 bg-rose-50 flex flex-col justify-between p-2.5 sm:p-4 relative rotate-180 overflow-hidden">
+            <section id="p1-area" class="flex-1 min-h-0 bg-rose-50 flex flex-col justify-between p-1.5 sm:p-3 relative rotate-180 overflow-hidden">
                 <!-- スコア＆モード表示 -->
-                <div class="flex items-center justify-between bg-rose-500 text-white px-3 py-1.5 rounded-2xl shadow shrink-0">
-                    <div class="flex items-center gap-2">
-                        <span class="font-black text-base sm:text-xl">🍎 うえ</span>
-                        <span id="p1-mode-badge" class="bg-white/25 text-white text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full">ランダム</span>
+                <div class="flex items-center justify-between bg-rose-500 text-white px-2.5 py-1 rounded-xl sm:rounded-2xl shadow shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-sm sm:text-xl">🍎 うえ</span>
+                        <span id="p1-mode-badge" class="bg-white/25 text-white text-[11px] sm:text-sm font-extrabold px-2 py-0.5 rounded-full">ランダム</span>
                     </div>
                     <div class="flex items-baseline gap-1">
-                        <span id="p1-score" class="text-2xl sm:text-3xl font-black">0</span>
-                        <span class="text-xs sm:text-sm font-bold">もん</span>
+                        <span id="p1-score" class="text-xl sm:text-3xl font-black">0</span>
+                        <span class="text-[11px] sm:text-sm font-bold">もん</span>
                     </div>
                 </div>
 
                 <!-- 問題と入力ボックス -->
-                <div class="flex-1 flex flex-col items-center justify-center my-1.5 relative min-h-0">
+                <div class="flex-1 flex flex-col items-center justify-center my-1 relative min-h-0 w-full px-1">
                     <!-- 正解・不正解エフェクト -->
                     <div id="p1-feedback" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                        <span id="p1-feedback-icon" class="text-7xl sm:text-8xl font-black drop-shadow-lg">⭕</span>
+                        <span id="p1-feedback-icon" class="text-7xl sm:text-9xl font-black drop-shadow-lg">⭕</span>
                     </div>
 
-                    <div id="p1-question-box" class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl py-2.5 px-3 sm:p-4 shadow-md border-4 border-rose-200 text-center flex flex-col items-center justify-center gap-1.5 sm:gap-2">
-                        <div id="p1-question" class="text-3xl sm:text-5xl font-black text-slate-800 tracking-wider leading-tight">
+                    <div id="p1-question-box" class="bg-white w-full max-w-xl h-full max-h-36 sm:max-h-48 rounded-2xl sm:rounded-3xl py-2 px-4 sm:p-4 shadow-md border-4 border-rose-200 text-center flex flex-row items-center justify-center gap-3 sm:gap-5">
+                        <div id="p1-question" class="text-4xl sm:text-6xl md:text-7xl font-black text-slate-800 tracking-wider leading-none">
                             7 × 8 = ?
                         </div>
-                        <div class="flex items-center justify-center gap-2">
-                            <span class="text-sm sm:text-base font-bold text-rose-500">こたえ：</span>
-                            <div id="p1-input" class="h-11 sm:h-14 min-w-[85px] sm:min-w-[115px] bg-rose-100 border-4 border-rose-400 rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black text-rose-700 px-3">
+                        <div class="flex items-center justify-center">
+                            <div id="p1-input" class="h-12 sm:h-16 md:h-20 min-w-[78px] sm:min-w-[120px] md:min-w-[140px] bg-rose-100 border-4 border-rose-400 rounded-xl sm:rounded-2xl flex items-center justify-center text-4xl sm:text-6xl font-black text-rose-700 px-3">
                                 
                             </div>
                         </div>
@@ -176,50 +178,49 @@
                 </div>
 
                 <!-- テンキーパッド -->
-                <div class="grid grid-cols-6 gap-1.5 sm:gap-2 max-w-lg w-full mx-auto shrink-0">
-                    <button onclick="pressNum(1, 1)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">1</button>
-                    <button onclick="pressNum(1, 2)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">2</button>
-                    <button onclick="pressNum(1, 3)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">3</button>
-                    <button onclick="pressNum(1, 4)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">4</button>
-                    <button onclick="pressNum(1, 5)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">5</button>
-                    <button onclick="clearInput(1)" class="num-btn row-span-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base sm:text-xl rounded-xl border-2 border-slate-300 flex items-center justify-center">けす</button>
+                <div class="grid grid-cols-6 gap-1 sm:gap-2 max-w-lg w-full mx-auto shrink-0 pb-0.5">
+                    <button onclick="pressNum(1, 1)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">1</button>
+                    <button onclick="pressNum(1, 2)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">2</button>
+                    <button onclick="pressNum(1, 3)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">3</button>
+                    <button onclick="pressNum(1, 4)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">4</button>
+                    <button onclick="pressNum(1, 5)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">5</button>
+                    <button onclick="clearInput(1)" class="num-btn row-span-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-sm sm:text-xl rounded-xl border-2 border-slate-300 flex items-center justify-center">けす</button>
                     
-                    <button onclick="pressNum(1, 6)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">6</button>
-                    <button onclick="pressNum(1, 7)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">7</button>
-                    <button onclick="pressNum(1, 8)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">8</button>
-                    <button onclick="pressNum(1, 9)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">9</button>
-                    <button onclick="pressNum(1, 0)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-rose-200 flex items-center justify-center">0</button>
+                    <button onclick="pressNum(1, 6)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">6</button>
+                    <button onclick="pressNum(1, 7)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">7</button>
+                    <button onclick="pressNum(1, 8)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">8</button>
+                    <button onclick="pressNum(1, 9)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">9</button>
+                    <button onclick="pressNum(1, 0)" class="num-btn bg-white hover:bg-rose-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-rose-200 flex items-center justify-center">0</button>
                 </div>
             </section>
 
             <!-- プレイヤー2（下側・あおチーム：手前の人用） -->
-            <section id="p2-area" class="flex-1 min-h-0 bg-sky-50 flex flex-col justify-between p-2.5 sm:p-4 relative overflow-hidden">
+            <section id="p2-area" class="flex-1 min-h-0 bg-sky-50 flex flex-col justify-between p-1.5 sm:p-3 relative overflow-hidden">
                 <!-- スコア＆モード表示 -->
-                <div class="flex items-center justify-between bg-sky-500 text-white px-3 py-1.5 rounded-2xl shadow shrink-0">
-                    <div class="flex items-center gap-2">
-                        <span class="font-black text-base sm:text-xl">🐬 した</span>
-                        <span id="p2-mode-badge" class="bg-white/25 text-white text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full">ランダム</span>
+                <div class="flex items-center justify-between bg-sky-500 text-white px-2.5 py-1 rounded-xl sm:rounded-2xl shadow shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-sm sm:text-xl">🐬 した</span>
+                        <span id="p2-mode-badge" class="bg-white/25 text-white text-[11px] sm:text-sm font-extrabold px-2 py-0.5 rounded-full">ランダム</span>
                     </div>
                     <div class="flex items-baseline gap-1">
-                        <span id="p2-score" class="text-2xl sm:text-3xl font-black">0</span>
-                        <span class="text-xs sm:text-sm font-bold">もん</span>
+                        <span id="p2-score" class="text-xl sm:text-3xl font-black">0</span>
+                        <span class="text-[11px] sm:text-sm font-bold">もん</span>
                     </div>
                 </div>
 
                 <!-- 問題と入力ボックス -->
-                <div class="flex-1 flex flex-col items-center justify-center my-1.5 relative min-h-0">
+                <div class="flex-1 flex flex-col items-center justify-center my-1 relative min-h-0 w-full px-1">
                     <!-- 正解・不正解エフェクト -->
                     <div id="p2-feedback" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                        <span id="p2-feedback-icon" class="text-7xl sm:text-8xl font-black drop-shadow-lg">⭕</span>
+                        <span id="p2-feedback-icon" class="text-7xl sm:text-9xl font-black drop-shadow-lg">⭕</span>
                     </div>
 
-                    <div id="p2-question-box" class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl py-2.5 px-3 sm:p-4 shadow-md border-4 border-sky-200 text-center flex flex-col items-center justify-center gap-1.5 sm:gap-2">
-                        <div id="p2-question" class="text-3xl sm:text-5xl font-black text-slate-800 tracking-wider leading-tight">
+                    <div id="p2-question-box" class="bg-white w-full max-w-xl h-full max-h-36 sm:max-h-48 rounded-2xl sm:rounded-3xl py-2 px-4 sm:p-4 shadow-md border-4 border-sky-200 text-center flex flex-row items-center justify-center gap-3 sm:gap-5">
+                        <div id="p2-question" class="text-4xl sm:text-6xl md:text-7xl font-black text-slate-800 tracking-wider leading-none">
                             6 × 4 = ?
                         </div>
-                        <div class="flex items-center justify-center gap-2">
-                            <span class="text-sm sm:text-base font-bold text-sky-500">こたえ：</span>
-                            <div id="p2-input" class="h-11 sm:h-14 min-w-[85px] sm:min-w-[115px] bg-sky-100 border-4 border-sky-400 rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black text-sky-700 px-3">
+                        <div class="flex items-center justify-center">
+                            <div id="p2-input" class="h-12 sm:h-16 md:h-20 min-w-[78px] sm:min-w-[120px] md:min-w-[140px] bg-sky-100 border-4 border-sky-400 rounded-xl sm:rounded-2xl flex items-center justify-center text-4xl sm:text-6xl font-black text-sky-700 px-3">
                                 
                             </div>
                         </div>
@@ -227,19 +228,19 @@
                 </div>
 
                 <!-- テンキーパッド -->
-                <div class="grid grid-cols-6 gap-1.5 sm:gap-2 max-w-lg w-full mx-auto shrink-0">
-                    <button onclick="pressNum(2, 1)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">1</button>
-                    <button onclick="pressNum(2, 2)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">2</button>
-                    <button onclick="pressNum(2, 3)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">3</button>
-                    <button onclick="pressNum(2, 4)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">4</button>
-                    <button onclick="pressNum(2, 5)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">5</button>
-                    <button onclick="clearInput(2)" class="num-btn row-span-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base sm:text-xl rounded-xl border-2 border-slate-300 flex items-center justify-center">けす</button>
+                <div class="grid grid-cols-6 gap-1 sm:gap-2 max-w-lg w-full mx-auto shrink-0 pb-0.5">
+                    <button onclick="pressNum(2, 1)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">1</button>
+                    <button onclick="pressNum(2, 2)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">2</button>
+                    <button onclick="pressNum(2, 3)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">3</button>
+                    <button onclick="pressNum(2, 4)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">4</button>
+                    <button onclick="pressNum(2, 5)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">5</button>
+                    <button onclick="clearInput(2)" class="num-btn row-span-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-sm sm:text-xl rounded-xl border-2 border-slate-300 flex items-center justify-center">けす</button>
                     
-                    <button onclick="pressNum(2, 6)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">6</button>
-                    <button onclick="pressNum(2, 7)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">7</button>
-                    <button onclick="pressNum(2, 8)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">8</button>
-                    <button onclick="pressNum(2, 9)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">9</button>
-                    <button onclick="pressNum(2, 0)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-2xl sm:text-3xl h-12 sm:h-14 rounded-xl border-2 border-sky-200 flex items-center justify-center">0</button>
+                    <button onclick="pressNum(2, 6)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">6</button>
+                    <button onclick="pressNum(2, 7)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">7</button>
+                    <button onclick="pressNum(2, 8)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">8</button>
+                    <button onclick="pressNum(2, 9)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">9</button>
+                    <button onclick="pressNum(2, 0)" class="num-btn bg-white hover:bg-sky-100 text-slate-800 font-black text-xl sm:text-3xl h-10 sm:h-13 rounded-xl border-2 border-sky-200 flex items-center justify-center">0</button>
                 </div>
             </section>
         </main>
@@ -526,8 +527,10 @@
                         }
                     }, 180);
                 } else if (players[playerNum].input.length >= correctLen) {
-                    // 答えの桁数まで入力して間違っていた場合
+                    // 答えの桁数まで入力して間違っていた場合：点数を2点減らす（0未満にはならない）
                     playSound('wrong');
+                    players[playerNum].score = Math.max(0, players[playerNum].score - 2);
+                    document.getElementById(`p${playerNum}-score`).textContent = players[playerNum].score;
                     players[playerNum].locked = true;
                     showFeedback(playerNum, false);
 
@@ -546,7 +549,92 @@
                 }
             }
         }
-// ... existing code ... -->
+
+        function clearInput(playerNum) {
+            if (!isPlaying || players[playerNum].locked) return;
+            playSound('tap');
+            players[playerNum].input = '';
+            document.getElementById(`p${playerNum}-input`).textContent = '';
+        }
+
+        function showFeedback(playerNum, isCorrect) {
+            const fbBox = document.getElementById(`p${playerNum}-feedback`);
+            const fbIcon = document.getElementById(`p${playerNum}-feedback-icon`);
+
+            fbIcon.textContent = isCorrect ? '⭕' : '❌';
+            fbBox.classList.remove('hidden');
+            fbIcon.classList.remove('animate-pop');
+            void fbIcon.offsetWidth;
+            fbIcon.classList.add('animate-pop');
+
+            setTimeout(() => {
+                fbBox.classList.add('hidden');
+            }, 300);
+        }
+
+        // ==================== 終了・結果発表 ====================
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            playSound('finish');
+
+            const p1Score = players[1].score;
+            const p2Score = players[2].score;
+
+            document.getElementById('res-p1-score').textContent = p1Score;
+            document.getElementById('res-p1-opp-score').textContent = p2Score;
+
+            document.getElementById('res-p2-score').textContent = p2Score;
+            document.getElementById('res-p2-opp-score').textContent = p1Score;
+
+            const p1Card = document.getElementById('res-p1-card');
+            const p2Card = document.getElementById('res-p2-card');
+            const p1Badge = document.getElementById('res-p1-badge');
+            const p2Badge = document.getElementById('res-p2-badge');
+
+            p1Card.classList.remove('ring-8', 'ring-yellow-400');
+            p2Card.classList.remove('ring-8', 'ring-yellow-400');
+
+            if (p1Score > p2Score) {
+                p1Badge.textContent = 'やったね！👑';
+                p1Badge.className = 'inline-block bg-yellow-400 text-yellow-950 font-black text-2xl sm:text-4xl px-5 py-1.5 rounded-full shadow-md mb-2';
+                p1Card.classList.add('ring-8', 'ring-yellow-400');
+
+                p2Badge.textContent = 'がんばったね！✨';
+                p2Badge.className = 'inline-block bg-sky-200 text-sky-800 font-black text-xl sm:text-2xl px-4 py-1 rounded-full mb-2';
+                launchConfetti();
+            } else if (p2Score > p1Score) {
+                p2Badge.textContent = 'やったね！👑';
+                p2Badge.className = 'inline-block bg-yellow-400 text-yellow-950 font-black text-2xl sm:text-4xl px-5 py-1.5 rounded-full shadow-md mb-2';
+                p2Card.classList.add('ring-8', 'ring-yellow-400');
+
+                p1Badge.textContent = 'がんばったね！✨';
+                p1Badge.className = 'inline-block bg-rose-200 text-rose-800 font-black text-xl sm:text-2xl px-4 py-1 rounded-full mb-2';
+                launchConfetti();
+            } else {
+                p1Badge.textContent = 'ひきわけ！👑';
+                p1Badge.className = 'inline-block bg-yellow-400 text-yellow-950 font-black text-2xl sm:text-3xl px-5 py-1.5 rounded-full shadow-md mb-2';
+
+                p2Badge.textContent = 'ひきわけ！👑';
+                p2Badge.className = 'inline-block bg-yellow-400 text-yellow-950 font-black text-2xl sm:text-3xl px-5 py-1.5 rounded-full shadow-md mb-2';
+                launchConfetti();
+            }
+
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function restartSameMode() {
+            startGame(currentMode);
+        }
+
+        function quitGame() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            document.getElementById('battle-screen').classList.add('hidden');
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
         // 紙吹雪エフェクト
         function launchConfetti() {
             const colors = ['#f43f5e', '#38bdf8', '#facc15', '#4ade80', '#a855f7'];
